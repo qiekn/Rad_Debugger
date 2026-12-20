@@ -52,7 +52,7 @@
         color |= cast(u32, g * 255) << 16;
         color |= cast(u32, b * 255) <<  8;
         color |= cast(u32, a * 255) <<  0;
-        
+
         raddbg_thread_color__impl(id, color);
     }
 
@@ -67,7 +67,7 @@
     // empty macro and it's the debugger ui that interprets the expression as a string. Jai macros don't work that way so we don't implement
     // this, you can still use the pins by just putting it in a comment.
     // raddbg_pin :: (expr: string) #expand {}
-    
+
     raddbg_log :: (format: string, args: ..Any) #expand {
         push_allocator(temp);
         formatted_text_builder: String_Builder;
@@ -113,7 +113,7 @@
         type_string := tprint("%", type); // Dumb.
         return raddbg_type_view(type_string, view_expression, loc);
     }
-    
+
     // To define on polymorphic types we have to just use strings sadge.
     raddbg_type_view :: (type_string: string, view_expression: string, loc := #caller_location) -> [] u8 #compile_time {
         segment := raddbg_get_data_segment(loc);
@@ -166,7 +166,7 @@
     raddbg_entry_point :: (#discard procedure_code: Code) -> [] u8 #compile_time { return .[]; }
     raddbg_type_view :: (#discard type: Type,          #discard view_expression: string) -> [] u8 #compile_time { return .[]; }
     raddbg_type_view :: (#discard type_string: string, #discard view_expression: string) -> [] u8 #compile_time { return .[]; }
-    
+
     raddbg_add_breakpoint    :: (#discard ptr: *void, #discard size: s32, #discard r: s32, #discard w: s32, #discard x: s32) #expand {}
     raddbg_remove_breakpoint :: (#discard ptr: *void, #discard size: s32, #discard r: s32, #discard w: s32, #discard x: s32) #expand {}
     raddbg_annotate_vaddr_range :: (#discard ptr: *void, #discard size: u64, #discard fmt: string, #discard args: ..Any) #expand {}
@@ -206,7 +206,7 @@
 
     #run raddbg_type_view(bool, "bool($)");
 
-    
+
     // String
 
     // #run raddbg_type_view(string, "array(data, count)");
@@ -247,14 +247,14 @@ TYPE_VIEW
 // type == 8 ? (Type_Info_Array *)(&type) : 
 
     #run raddbg_type_view(Type_Info, TYPE_INFO);
-    
-    
+
+
     #import "Simp";
 
     // Probably don't want the bitmap() view if stride != bpp*width, but all my attempts at using type view conditional operators have failed...
     #run raddbg_type_view(Bitmap, "rows($, width, height, stride, mipmap_count, flags, format, bitmap(data.data, width, height)");
 
-    
+
     #import "Math";
 
     #run raddbg_type_view(Vector2, "rows($, x, y)");
@@ -266,5 +266,5 @@ TYPE_VIEW
     #run raddbg_type_view(Matrix2, "columns($.coef, $[0], $[1]");
     #run raddbg_type_view(Matrix3, "columns($.coef, $[0], $[1], $[2]");
     #run raddbg_type_view(Matrix4, "columns($.coef, $[0], $[1], $[2], $[3])");
-    #run raddbg_type_view(Matrix4x3, "columns($.coef, $[0], $[1], $[2], $[3]");        
+    #run raddbg_type_view(Matrix4x3, "columns($.coef, $[0], $[1], $[2], $[3]");    
 }
