@@ -1,6 +1,5 @@
-
 ENABLED :: true;
-#import,dir "../RAD_Debugger"()(ENABLED);
+#import,file "./module.jai"()(ENABLED);
 
 // @TODO: sequence(), table(), other fancy stuff?
 
@@ -9,15 +8,15 @@ main :: () {
     fake_main();
 }
 
-#run raddbg_entry_point(fake_main); // Mark fake_main as where RAD should break when you "step in" to the program.
+#run qiekn_entry_point(fake_main); // Mark fake_main as where RAD should break when you "step in" to the program.
 
 fake_main :: () {
     print("I am a total phoney main\n");
 
-    rad_mode := raddbg_is_attached();
+    rad_mode := qiekn_is_attached();
 
-    raddbg_thread_name("Jai is cool");
-    raddbg_thread_color(0.23, 0.93, 0.34, 1);
+    qiekn_thread_name("Jai is cool");
+    qiekn_thread_color(0.23, 0.93, 0.34, 1);
 
     if rad_mode {
         print("RAD_Debugger is attached!\n");
@@ -25,7 +24,7 @@ fake_main :: () {
         print("Running without the RAD_Debugger, why even bother bro.\n");
     }
 
-    raddbg_log("Hello Mr Debugger! % % %", 123, 1.23, "123");
+    qiekn_log("Hello Mr Debugger! % % %", 123, 1.23, "123");
 
     static_string := "I am null terminated!";
     dynamic_string := copy_string(static_string);
@@ -131,22 +130,22 @@ fake_main :: () {
     // Memory annotation
     some_block_of_memory := alloc(256);
     memset(some_block_of_memory, 0x24, 256);
-    raddbg_annotate_vaddr_range(some_block_of_memory, 256, "0x24 is the highest number");
+    qiekn_annotate_vaddr_range(some_block_of_memory, 256, "0x24 is the highest number");
 
     // Add/remove breakpoint.
     {
         x := 0;
-        raddbg_add_breakpoint(xx *x, size_of(type_of(x)), 0, 1, 0);
+        qiekn_add_breakpoint(xx *x, size_of(type_of(x)), 0, 1, 0);
         for 0..10000-1 {
             if it == 5000 {
                 x += 1; // We should hit this as a breakpoint if things are functioning correctly.
             }
         }
-        raddbg_remove_breakpoint(xx *x, size_of(type_of(x)), 0, 1, 0);
+        qiekn_remove_breakpoint(xx *x, size_of(type_of(x)), 0, 1, 0);
     }
 
     // Break at the end to look at stuff.    
-    raddbg_break_if(rad_mode);
+    qiekn_break_if(rad_mode);
 
     print("Done.\n");
 }
@@ -172,7 +171,7 @@ Entity :: struct {
         }
     }
 }
-#run raddbg_type_view(Entity, "kind == 0 ? monster : rows(flower, name, petal_count, color(color.component))");
+#run qiekn_type_view(Entity, "kind == 0 ? monster : rows(flower, name, petal_count, color(color.component))");
 
 A_REALLY_LONG_STRING :: #string DONE
 Now We Are Six
@@ -210,7 +209,7 @@ IMAGE_DATA :: #run -> [] u8 {
         assert(success);
         data = xx data_string;
     }
-    
+
     return data;
 }
 

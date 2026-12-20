@@ -16,37 +16,37 @@
 
 #if ENABLED {
 
-    raddbg_is_attached :: () -> bool #expand #no_debug #no_context {
+    qiekn_is_attached :: () -> bool #expand #no_debug #no_context {
         return cast(bool, raddbg_is_attached__impl());
     }
 
-    raddbg_thread_id :: () -> s32 #expand {
+    qiekn_thread_id :: () -> s32 #expand {
         return raddbg_thread_id__impl();
     }
 
-    raddbg_thread_name :: (name: string) #expand {
+    qiekn_thread_name :: (name: string) #expand {
         name_c := temp_c_string(name);
-        raddbg_thread_name__impl(raddbg_thread_id(), name_c);
+        raddbg_thread_name__impl(qiekn_thread_id(), name_c);
     }
 
-    raddbg_thread_id_name :: (id: s32, name: string) #expand {
+    qiekn_thread_id_name :: (id: s32, name: string) #expand {
         name_c := temp_c_string(name);
         raddbg_thread_name__impl(id, name_c);
     }
 
-    raddbg_thread_color :: (color: u32) #expand {
-        raddbg_thread_color__impl(raddbg_thread_id(), color);
+    qiekn_thread_color :: (color: u32) #expand {
+        raddbg_thread_color__impl(qiekn_thread_id(), color);
     }
 
-    raddbg_thread_color :: (r: float, g: float, b: float, a: float) #expand {
-        raddbg_thread_id_color(raddbg_thread_id(), r, g, b, a);
+    qiekn_thread_color :: (r: float, g: float, b: float, a: float) #expand {
+        qiekn_thread_id_color(qiekn_thread_id(), r, g, b, a);
     }
 
-    raddbg_thread_id_color :: (id: s32, color: u32) #expand {
+    qiekn_thread_id_color :: (id: s32, color: u32) #expand {
         raddbg_thread_color__impl(id, color);
     }
 
-    raddbg_thread_id_color :: (id: s32, r: float, g: float, b: float, a: float) #expand {
+    qiekn_thread_id_color :: (id: s32, r: float, g: float, b: float, a: float) #expand {
         color: u32;
         color |= cast(u32, r * 255) << 24;
         color |= cast(u32, g * 255) << 16;
@@ -56,10 +56,10 @@
         raddbg_thread_color__impl(id, color);
     }
 
-    raddbg_break    :: debug_break;
-    raddbg_break_if :: (condition: bool) #expand { if condition  raddbg_break(); }
+    qiekn_break    :: debug_break;
+    qiekn_break_if :: (condition: bool) #expand { if condition  qiekn_break(); }
 
-    raddbg_watch :: (format: string, args: ..Any) #expand {
+    qiekn_watch :: (format: string, args: ..Any) #expand {
         #assert false "raddbg_watch is not implemented in the debugger yet!";
     } @PrintLike
 
@@ -68,7 +68,7 @@
     // this, you can still use the pins by just putting it in a comment.
     // raddbg_pin :: (expr: string) #expand {}
 
-    raddbg_log :: (format: string, args: ..Any) #expand {
+    qiekn_log :: (format: string, args: ..Any) #expand {
         push_allocator(temp);
         formatted_text_builder: String_Builder;
         print_to_builder(*formatted_text_builder, format, ..args);
@@ -79,7 +79,7 @@
     } @PrintLike
 
     // Similar story to raddbg_type_view, see the comment there.
-    raddbg_entry_point :: (procedure_code: Code, loc := #caller_location) -> [] u8 #compile_time {
+    qiekn_entry_point :: (procedure_code: Code, loc := #caller_location) -> [] u8 #compile_time {
         nodes := compiler_get_nodes(procedure_code);
         if nodes.kind != .IDENT {
             compiler_report(tprint("raddbg_entry_point: Invalid paramter. Expected Code of kind IDENT, but got %", nodes.kind));
@@ -109,13 +109,13 @@
     */
     // In jai the way this needs to be done is quite different. We have to call Compiler procedures at compile time.
     // So to use this you have to #run raddbg_type_view. 
-    raddbg_type_view :: (type: Type, view_expression: string, loc := #caller_location) -> [] u8 #compile_time #expand {
+    qiekn_type_view :: (type: Type, view_expression: string, loc := #caller_location) -> [] u8 #compile_time #expand {
         type_string := tprint("%", type); // Dumb.
-        return raddbg_type_view(type_string, view_expression, loc);
+        return qiekn_type_view(type_string, view_expression, loc);
     }
 
     // To define on polymorphic types we have to just use strings sadge.
-    raddbg_type_view :: (type_string: string, view_expression: string, loc := #caller_location) -> [] u8 #compile_time {
+    qiekn_type_view :: (type_string: string, view_expression: string, loc := #caller_location) -> [] u8 #compile_time {
         segment := raddbg_get_data_segment(loc);
 
         type_view_expression := tprint("type_view: {type: ```%```, expr: ```%```}\0", type_string, view_expression);
@@ -126,15 +126,15 @@
 
     // Maybe we should polymorph the ptr parameters? Could also jaiify the other parameters?
 
-    raddbg_add_breakpoint :: (ptr: *void, size: s32, r: s32, w: s32, x: s32) #expand {
+    qiekn_add_breakpoint :: (ptr: *void, size: s32, r: s32, w: s32, x: s32) #expand {
         raddbg_add_or_remove_breakpoint__impl(ptr, 1, size, r, w, x);
     }
 
-    raddbg_remove_breakpoint :: (ptr: *void, size: s32, r: s32, w: s32, x: s32) #expand {
+    qiekn_remove_breakpoint :: (ptr: *void, size: s32, r: s32, w: s32, x: s32) #expand {
         raddbg_add_or_remove_breakpoint__impl(ptr, 0, size, r, w, x);
     }
 
-    raddbg_annotate_vaddr_range :: (ptr: *void, size: u64, fmt: string, args: ..Any) #expand {
+    qiekn_annotate_vaddr_range :: (ptr: *void, size: u64, fmt: string, args: ..Any) #expand {
         push_allocator(temp);
         formatted_text_builder: String_Builder;
         print_to_builder(*formatted_text_builder, fmt, ..args);
@@ -146,30 +146,30 @@
 
     #load "bindings.jai";
 } else {
-    raddbg_is_attached :: () -> bool #expand #no_debug #no_context { return false; }
+    qiekn_is_attached :: () -> bool #expand #no_debug #no_context { return false; }
 
-    raddbg_thread_id :: () -> s32 #expand {}
-    raddbg_thread_name     :: (#discard name: string) #expand {}
-    raddbg_thread_id_name  :: (#discard id: s32, #discard name: string) #expand {}
-    raddbg_thread_color    :: (#discard color: u32) #expand {}
-    raddbg_thread_color    :: (#discard r: float, #discard g: float, #discard b: float, #discard a: float) #expand {}
-    raddbg_thread_id_color :: (#discard id: s32, #discard color: u32) #expand {}
-    raddbg_thread_id_color :: (#discard id: s32, #discard r: float, #discard g: float, #discard b: float, #discard a: float) #expand {}
+    qiekn_thread_id :: () -> s32 #expand {}
+    qiekn_thread_name     :: (#discard name: string) #expand {}
+    qiekn_thread_id_name  :: (#discard id: s32, #discard name: string) #expand {}
+    qiekn_thread_color    :: (#discard color: u32) #expand {}
+    qiekn_thread_color    :: (#discard r: float, #discard g: float, #discard b: float, #discard a: float) #expand {}
+    qiekn_thread_id_color :: (#discard id: s32, #discard color: u32) #expand {}
+    qiekn_thread_id_color :: (#discard id: s32, #discard r: float, #discard g: float, #discard b: float, #discard a: float) #expand {}
 
-    raddbg_break :: () #expand {}
-    raddbg_break_if :: (#discard condition: bool) #expand {}
+    qiekn_break :: () #expand {}
+    qiekn_break_if :: (#discard condition: bool) #expand {}
 
-    raddbg_watch :: (#discard format: string, #discard args: ..Any) #expand {}
-    // raddbg_pin :: (#discard expr: string) #expand {}
-    raddbg_log :: (#discard fmt: string, #discard args: ..Any) #expand {}
+    qiekn_watch :: (#discard format: string, #discard args: ..Any) #expand {}
+    // qiekn_pin :: (#discard expr: string) #expand {}
+    qiekn_log :: (#discard fmt: string, #discard args: ..Any) #expand {}
 
-    raddbg_entry_point :: (#discard procedure_code: Code) -> [] u8 #compile_time { return .[]; }
-    raddbg_type_view :: (#discard type: Type,          #discard view_expression: string) -> [] u8 #compile_time { return .[]; }
-    raddbg_type_view :: (#discard type_string: string, #discard view_expression: string) -> [] u8 #compile_time { return .[]; }
+    qiekn_entry_point :: (#discard procedure_code: Code) -> [] u8 #compile_time { return .[]; }
+    qiekn_type_view :: (#discard type: Type,          #discard view_expression: string) -> [] u8 #compile_time { return .[]; }
+    qiekn_type_view :: (#discard type_string: string, #discard view_expression: string) -> [] u8 #compile_time { return .[]; }
 
-    raddbg_add_breakpoint    :: (#discard ptr: *void, #discard size: s32, #discard r: s32, #discard w: s32, #discard x: s32) #expand {}
-    raddbg_remove_breakpoint :: (#discard ptr: *void, #discard size: s32, #discard r: s32, #discard w: s32, #discard x: s32) #expand {}
-    raddbg_annotate_vaddr_range :: (#discard ptr: *void, #discard size: u64, #discard fmt: string, #discard args: ..Any) #expand {}
+    qiekn_add_breakpoint    :: (#discard ptr: *void, #discard size: s32, #discard r: s32, #discard w: s32, #discard x: s32) #expand {}
+    qiekn_remove_breakpoint :: (#discard ptr: *void, #discard size: s32, #discard r: s32, #discard w: s32, #discard x: s32) #expand {}
+    qiekn_annotate_vaddr_range :: (#discard ptr: *void, #discard size: u64, #discard fmt: string, #discard args: ..Any) #expand {}
 }
 
 
@@ -204,30 +204,30 @@
     // NOTE(Charles): These views can hide fields you may need to look at, you can add a watch "raw(my_variable)" in that case.
 
 
-    #run raddbg_type_view(bool, "bool($)");
+    #run qiekn_type_view(bool, "bool($)");
 
 
     // String
 
-    // #run raddbg_type_view(string, "array(data, count)");
-    #run raddbg_type_view(string, "no_addr(array(data, count)"); // Hides the pointer value, maybe you do want the pointer sometimes though?
+    // #run qiekn_type_view(string, "array(data, count)");
+    #run qiekn_type_view(string, "no_addr(array(data, count)"); // Hides the pointer value, maybe you do want the pointer sometimes though?
 
     // For longer strings or text with line breaks, text(..) might be useful (even though text seems to be mainly intended for source code?).
     // I tried to check on the length of string to do different things but had issues.
     // @TODO(Charles): Using the slice($) version you can see it correctly doing two different things based on value of count, but with the top one both
     // strings are treated the same?! Report/look at code
-    // raddbg_type_view(string, "count < 25 ? no_addr(array(data,count)) : text(array(data, count))");
-    // raddbg_type_view(string, "count < 25 ? slice($) : text(array(data, count))");
+    // qiekn_type_view(string, "count < 25 ? no_addr(array(data,count)) : text(array(data, count))");
+    // qiekn_type_view(string, "count < 25 ? slice($) : text(array(data, count))");
 
 
     // Dynamic arrays and array views. (Static arrays are fine by default)
 
-    #run raddbg_type_view("[] ?", "rows($, count, array(data, count))");
+    #run qiekn_type_view("[] ?", "rows($, count, array(data, count))");
 
     // How many of the extra dynamic array fields are worth viewing? Take your pick.
-    // #run raddbg_type_view("[..] ?", "array(data, count)");                // Just show the items
-    #run raddbg_type_view("[..] ?", "rows($, count, array(data, count))");   // Show the count, then the items
-    // #run raddbg_type_view("[..] ?", "rows($, count, allocated, allocator, allocator_data, array(data, count))"); // Show the whole shebang, then the items
+    // #run qiekn_type_view("[..] ?", "array(data, count)");                // Just show the items
+    #run qiekn_type_view("[..] ?", "rows($, count, array(data, count))");   // Show the count, then the items
+    // #run qiekn_type_view("[..] ?", "rows($, count, allocated, allocator, allocator_data, array(data, count))"); // Show the whole shebang, then the items
 
     // Type_Info
     // NOTE(Charles): An attempt anyway... $ doesn't seem to work as the thing to cast, so I had to use &type. That is sort of fine, but then
@@ -246,25 +246,25 @@ TYPE_VIEW
 // type == 7 ? (Type_Info_Struct *)(&type) : 
 // type == 8 ? (Type_Info_Array *)(&type) : 
 
-    #run raddbg_type_view(Type_Info, TYPE_INFO);
+    #run qiekn_type_view(Type_Info, TYPE_INFO);
 
 
     #import "Simp";
 
     // Probably don't want the bitmap() view if stride != bpp*width, but all my attempts at using type view conditional operators have failed...
-    #run raddbg_type_view(Bitmap, "rows($, width, height, stride, mipmap_count, flags, format, bitmap(data.data, width, height)");
+    #run qiekn_type_view(Bitmap, "rows($, width, height, stride, mipmap_count, flags, format, bitmap(data.data, width, height)");
 
 
     #import "Math";
 
-    #run raddbg_type_view(Vector2, "rows($, x, y)");
-    #run raddbg_type_view(Vector3, "rows($, x, y, z)");
-    #run raddbg_type_view(Vector4, "rows($, x, y, z, w)");
+    #run qiekn_type_view(Vector2, "rows($, x, y)");
+    #run qiekn_type_view(Vector3, "rows($, x, y, z)");
+    #run qiekn_type_view(Vector4, "rows($, x, y, z, w)");
 
-    #run raddbg_type_view(Quaternion, "rows($, x, y, z, w)");
+    #run qiekn_type_view(Quaternion, "rows($, x, y, z, w)");
 
-    #run raddbg_type_view(Matrix2, "columns($.coef, $[0], $[1]");
-    #run raddbg_type_view(Matrix3, "columns($.coef, $[0], $[1], $[2]");
-    #run raddbg_type_view(Matrix4, "columns($.coef, $[0], $[1], $[2], $[3])");
-    #run raddbg_type_view(Matrix4x3, "columns($.coef, $[0], $[1], $[2], $[3]");    
+    #run qiekn_type_view(Matrix2, "columns($.coef, $[0], $[1]");
+    #run qiekn_type_view(Matrix3, "columns($.coef, $[0], $[1], $[2]");
+    #run qiekn_type_view(Matrix4, "columns($.coef, $[0], $[1], $[2], $[3])");
+    #run qiekn_type_view(Matrix4x3, "columns($.coef, $[0], $[1], $[2], $[3]");    
 }
